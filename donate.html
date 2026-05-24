@@ -6,20 +6,26 @@
 <title>Donate - HopeCare Foundation</title>
 
 <style>
+
+*{
+  box-sizing:border-box;
+}
+
 body{
   margin:0;
   font-family:Arial, Helvetica, sans-serif;
   background:#eef3f7;
   color:#222;
+  -webkit-tap-highlight-color:transparent;
 }
 
 .container{
   max-width:650px;
-  margin:30px auto;
+  margin:20px auto;
   background:white;
-  border-radius:18px;
+  border-radius:28px;
   overflow:hidden;
-  box-shadow:0 12px 30px rgba(0,0,0,0.08);
+  box-shadow:0 15px 40px rgba(0,0,0,0.08);
 }
 
 .hero-image{
@@ -36,7 +42,7 @@ body{
   top:50%;
   left:50%;
   transform:translate(-50%,-50%);
-  color:white;
+  color:rgb(211, 174, 39);
   text-align:center;
   width:90%;
 }
@@ -45,12 +51,14 @@ body{
   margin:0;
   font-size:32px;
   font-weight:800;
+  animation:fadeIn 1.5s ease;
 }
 
 .hero-text p{
   margin-top:10px;
   font-size:15px;
-  color: #eef3f7;
+  color:#eef3f7;
+  animation:fadeIn 2.5s ease;
 }
 
 .content{
@@ -69,10 +77,21 @@ p{
 
 select,input{
   width:100%;
-  padding:12px;
-  margin:8px 0;
-  border-radius:8px;
-  border:1px solid #ddd;
+  padding:14px;
+  margin:10px 0;
+  border-radius:14px;
+  border:1px solid #dcdcdc;
+  font-size:16px;
+  outline:none;
+  transition:0.3s;
+  background:#fafafa;
+}
+
+select:focus,
+input:focus{
+  border-color:#0088cc;
+  box-shadow:0 0 0 4px rgba(0,136,204,0.12);
+  background:white;
 }
 
 .amounts{
@@ -85,33 +104,61 @@ select,input{
 
 .amount{
   flex:1 1 40%;
-  padding:12px;
-  border-radius:30px;
+  padding:14px;
+  border-radius:16px;
   border:2px solid #1f5f5b;
   cursor:pointer;
+  font-weight:700;
+  transition:0.25s;
+  user-select:none;
+  background:white;
 }
 
 .amount.active{
   background:#ffb703;
   border-color:#ffb703;
+  color:white;
+  box-shadow:0 6px 16px rgba(255,183,3,0.35);
 }
 
 button{
   width:100%;
-  padding:15px;
+  padding:16px;
   border:none;
-  border-radius:10px;
-  background:#0088cc;
+  border-radius:16px;
+  background:linear-gradient(135deg,#0088cc,#00a6ff);
   color:white;
   font-size:16px;
+  font-weight:700;
   cursor:pointer;
-}
-.hero-text h2{
-  animation:fadeIn 1.5s ease;
+  transition:0.25s;
+  box-shadow:0 10px 20px rgba(0,136,204,0.25);
 }
 
-.hero-text p{
-  animation:fadeIn 2.5s ease;
+button:hover{
+  opacity:0.95;
+}
+
+.amount:active,
+button:active{
+  transform:scale(0.97);
+}
+
+.info-note{
+  background:#eef8f6;
+  border-left:5px solid #1f5f5b;
+  padding:12px;
+  border-radius:12px;
+  margin-top:10px;
+  color:#333;
+  text-align:left;
+}
+
+
+.info-note-title{
+  font-weight:700;
+  color:#1f5f5b;
+  margin-bottom:6px;
 }
 
 @keyframes fadeIn{
@@ -125,6 +172,7 @@ button{
     transform:translateY(0);
   }
 }
+
 </style>
 </head>
 
@@ -143,15 +191,20 @@ button{
 
     <h1 id="title">Complete Your Donation</h1>
 
-   <p id="desc">
-  Thank you for supporting those in need.<br>
-  NOTE: Donations will be completed through Telegram 
-  to help protect user privacy.<br>
-  Continue to Telegram after selecting your preferred payment option.<br>
-  You may also enter a custom donation amount if your preferred amount is not listed in the available options.
-</p>
+    <div id="desc">
 
-    <select onchange="changeLanguage(this.value)">
+      <div class="info-note">
+        <div class="info-note-title">ℹ️ Important Note</div>
+
+        Thank you for supporting those in need.<br>
+        Donations will be completed through Telegram to help protect user privacy.<br>
+        Continue to Telegram after selecting your preferred payment option.<br>
+        You may also enter a custom donation amount if your preferred amount is not listed in the available options.
+      </div>
+
+    </div>
+
+    <select id="languageSelect" onchange="changeLanguage(this.value)">
       <option value="en">English</option>
       <option value="fr">Français</option>
       <option value="it">Italiano</option>
@@ -180,6 +233,17 @@ button{
 
 let selected = null;
 
+/* AUTO SAVE LANGUAGE */
+window.onload = function(){
+
+  const savedLanguage = localStorage.getItem("selectedLanguage");
+
+  if(savedLanguage){
+    document.getElementById("languageSelect").value = savedLanguage;
+    changeLanguage(savedLanguage);
+  }
+}
+
 function setAmount(el,value){
 
   document.getElementById("amount").value = value;
@@ -192,7 +256,7 @@ function setAmount(el,value){
   selected = el;
 }
 
-/* AUTO TELEGRAM MESSAGE */
+/* TELEGRAM MESSAGE */
 function sendToTelegram(){
 
   const name = document.getElementById("name").value;
@@ -206,7 +270,6 @@ function sendToTelegram(){
 
   let donationType = "";
 
-  // AUTO MESSAGE BASED ON AMOUNT
   if(amount >= 1000){
     donationType = "🌟 Platinum Donation";
   }
@@ -223,10 +286,9 @@ function sendToTelegram(){
     donationType = "🥉 Support Donation";
   }
 
-  // TELEGRAM MESSAGE
-const referenceId = "DN-" + Math.floor(Math.random() * 1000000000);
+  const referenceId = "DN-" + Math.floor(Math.random() * 1000000000);
 
-const message =
+  const message =
 `💖 Donation Request
 
 🆔 Reference ID: ${referenceId}
@@ -239,10 +301,8 @@ const message =
 
 I would like to proceed with this donation.`;
 
-  // YOUR TELEGRAM USERNAME
   const telegramUsername = "viponlyprivatechat";
 
-  // OPEN TELEGRAM WITH AUTO MESSAGE
   const url =
 `https://t.me/${telegramUsername}?text=${encodeURIComponent(message)}`;
 
@@ -252,6 +312,8 @@ I would like to proceed with this donation.`;
 /* LANGUAGE SYSTEM */
 function changeLanguage(lang){
 
+  localStorage.setItem("selectedLanguage", lang);
+
   const title = document.getElementById("title");
   const desc = document.getElementById("desc");
   const btn = document.getElementById("btn");
@@ -259,37 +321,83 @@ function changeLanguage(lang){
   const heroText = document.getElementById("heroText");
 
   if(lang==="fr"){
+
     title.innerText="Finaliser votre don";
-    desc.innerHTML="Merci de soutenir ceux qui sont dans le besoin.<br>REMARQUE : Les dons seront effectués via Telegram afin de protéger la confidentialité des utilisateurs.<br>Continuez vers Telegram après avoir sélectionné votre mode de paiement préféré.<br>Vous pouvez également saisir un montant personnalisé si votre montant souhaité ne figure pas parmi les options disponibles.";
+
+    desc.innerHTML=`
+    <div class="info-note">
+      <div class="info-note-title">ℹ️ Note importante</div>
+
+      Merci de soutenir ceux qui sont dans le besoin.<br>
+      Les dons seront effectués via Telegram afin de protéger la confidentialité des utilisateurs.<br>
+      Continuez vers Telegram après avoir sélectionné votre mode de paiement préféré.<br>
+      Vous pouvez également saisir un montant personnalisé si votre montant souhaité ne figure pas parmi les options disponibles.
+    </div>`;
+
     btn.innerText="Continuer vers Telegram";
     heroTitle.innerText="Espoir pour les enfants et les animaux";
     heroText.innerText="Chaque don aide des vies.";
   }
 
   else if(lang==="it"){
+
     title.innerText="Completa la tua donazione";
-    desc.innerHTML="Grazie per sostenere chi è nel bisogno.<br>NOTA: Le donazioni saranno completate tramite Telegram per proteggere la privacy degli utenti.<br>Continua su Telegram dopo aver selezionato il metodo di pagamento preferito.<br>Puoi anche inserire un importo personalizzato se quello desiderato non è disponibile nelle opzioni.";
+
+    desc.innerHTML=`
+    <div class="info-note">
+      <div class="info-note-title">ℹ️ Nota importante</div>
+
+      Grazie per sostenere chi è nel bisogno.<br>
+      Le donazioni saranno completate tramite Telegram per proteggere la privacy degli utenti.<br>
+      Continua su Telegram dopo aver selezionato il metodo di pagamento preferito.<br>
+      Puoi anche inserire un importo personalizzato se quello desiderato non è disponibile nelle opzioni.
+    </div>`;
+
     btn.innerText="Continua su Telegram";
     heroTitle.innerText="Speranza per bambini e animali";
     heroText.innerText="Ogni donazione aiuta.";
   }
 
   else if(lang==="es"){
+
     title.innerText="Completa tu donación";
-    desc.innerHTML="Gracias por apoyar a quienes lo necesitan.<br>NOTA: Las donaciones se completarán a través de Telegram para ayudar a proteger la privacidad del usuario.<br>Continúa a Telegram después de seleccionar tu método de pago preferido.<br>También puedes ingresar una cantidad personalizada si tu monto preferido no aparece en las opciones disponibles.";
+
+    desc.innerHTML=`
+    <div class="info-note">
+      <div class="info-note-title">ℹ️ Nota importante</div>
+
+      Gracias por apoyar a quienes lo necesitan.<br>
+      Las donaciones se completarán a través de Telegram para ayudar a proteger la privacidad del usuario.<br>
+      Continúa a Telegram después de seleccionar tu método de pago preferido.<br>
+      También puedes ingresar una cantidad personalizada si tu monto preferido no aparece en las opciones disponibles.
+    </div>`;
+
     btn.innerText="Continuar en Telegram";
     heroTitle.innerText="Esperanza para niños y animales";
     heroText.innerText="Cada donación ayuda vidas.";
   }
 
   else{
+
     title.innerText="Complete Your Donation";
-    desc.innerHTML="Thank you for supporting those in need.<br>NOTE: Donations will be completed through Telegram to help protect user privacy.<br>Continue to Telegram after selecting your preferred payment option.<br>You may also enter a custom donation amount if your preferred amount is not listed in the available options.";
+
+    desc.innerHTML=`
+    <div class="info-note">
+      <div class="info-note-title">ℹ️ Important Note</div>
+
+      Thank you for supporting those in need.<br>
+      Donations will be completed through Telegram to help protect user privacy.<br>
+      Continue to Telegram after selecting your preferred payment option.<br>
+      You may also enter a custom donation amount if your preferred amount is not listed in the available options.
+    </div>`;
+
     btn.innerText="Continue to Telegram";
     heroTitle.innerText="Hope for Children & Animals";
     heroText.innerText="Every donation brings care.";
   }
 }
+
 </script>
+
 </body>
 </html>
