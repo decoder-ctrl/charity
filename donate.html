@@ -224,8 +224,12 @@ function sendToTelegram(){
   }
 
   // TELEGRAM MESSAGE
-  const message =
-`💖 New Donation Request
+const referenceId = "DN-" + Math.floor(Math.random() * 1000000000);
+
+const message =
+`💖 Donation Request
+
+🆔 Reference ID: ${referenceId}
 
 👤 Name: ${name}
 📧 Email: ${email}
@@ -233,7 +237,7 @@ function sendToTelegram(){
 
 🏷️ Type: ${donationType}
 
-Thank you for your support ❤️`;
+I would like to proceed with this donation.`;
 
   // YOUR TELEGRAM USERNAME
   const telegramUsername = "viponlyprivatechat";
